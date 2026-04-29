@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load core_tags %}
+{% block title %}Search — SocialSphere{% endblock %}
+
+{% block content %}
+<div class="search-page">
+    <div class="search-header">
+        <form action="{% url 'search' %}" method="GET" class="search-form-big">
+            <input type="text" name="q" value="{{ query }}" placeholder="Search people or posts..." autofocus>
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </div>
+
+    {% if query %}
+        <!-- Users Results -->
+        {% if users %}
+        <div class="search-section">
+            <h3>People</h3>
+            <div class="search-users">
+                {% for result_user in users %}
+                <div class="search-user-item">
+                    <a href="{% url 'profile' result_user.username %}" class="search-user-info">
+                        {% if result_user.profile.avatar %}
+                            <img src="{{ result_user.profile.avatar.url }}" class="suggestion-avatar" alt="avatar">
+                        {% else %}
+                            <div class="suggestion-avatar-placeholder">{{ result_user.username|first|upper }}</div>
+                        {% endif %}
+                        <div>
+                            <p class="suggestion-name">{{ result_user.get_full_name|default:result_user.username }}</p>
+                            <p class="suggestion-username">@{{ result_user.username }}</p>
+                            {% if result_user.profile.bio %}
+                                <p class="search-bio">{{ result_user.profile.bio|truncatechars:80 }}</p>
+                            {% endif %}
+                        </div>
+                    </a>
+                    <button class="follow-btn btn {% if result_user|is_following:user %}btn-following{% else %}btn-outline{% endif %} btn-sm"
+                            data-username="{{ result_user.username }}"
+                            data-url="{% url 'follow_user' result_user.username %}"
+                            data-following="{{ result_user|is_following:user|yesno:'true,false' }}">
+                        {% if result_user|is_following:user %}Following{% else %}Follow{% endif %}
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Posts Results -->
+        {% if posts %}
+        <div class="search-section">
+            <h3>Posts</h3>
+            {% for post in posts %}
+            <article class="post-card" data-post-id="{{ post.id }}">
+                <div class="post-header">
+                    <a href="{% url 'profile' post.author.username %}" class="post-author-link">
+                        {% if post.author.profile.avatar %}
+                            <img src="{{ post.author.profile.avatar.url }}" class="post-avatar" alt="avatar">
+                        {% else %}
+                            <div class="post-avatar-placeholder">{{ post.author.username|first|upper }}</div>
+                        {% endif %}
+                        <div>
+                            <span class="post-author-name">{{ post.author.get_full_name|default:post.author.username }}</span>
+                            <span class="post-username">@{{ post.author.username }}</span>
+                        </div>
+                    </a>
+                    <span class="post-time">{{ post.created_at|timesince }} ago</span>
+                </div>
+                <div class="post-body">
+                    <p>{{ post.content }}</p>
+                    {% if post.image %}
+                        <img src="{{ post.image.url }}" class="post-image" alt="post image">
+                    {% endif %}
+                </div>
+                <div class="post-actions">
+                    <button class="like-btn {% if post|liked_by:user %}liked{% endif %}"
+                            data-post-id="{{ post.id }}"
+                            data-url="{% url 'like_post' post.id %}">
+                        <span class="like-icon">♥</span>
+                        <span class="like-count">{{ post.get_likes_count }}</span>
+                    </button>
+                    <a href="{% url 'post_detail' post.id %}" class="comment-btn">
+                        <span>💬</span>
+                        <span>{{ post.get_comments_count }}</span>
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if not users and not posts %}
+        <div class="empty-feed">
+            <div class="empty-icon">🔍</div>
+            <h3>No results for "{{ query }}"</h3>
+            <p>Try a different search term.</p>
+        </div>
+        {% endif %}
+
+    {% else %}
+        <div class="empty-feed">
+            <div class="empty-icon">🔍</div>
+            <h3>Search SocialSphere</h3>
+            <p>Find people to follow and posts that interest you.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

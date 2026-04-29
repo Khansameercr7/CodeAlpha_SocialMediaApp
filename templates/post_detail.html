@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load core_tags %}
+{% block title %}Post by @{{ post.author.username }} — SocialSphere{% endblock %}
+
+{% block content %}
+<div class="detail-layout">
+    <div class="detail-main">
+
+        <!-- Back button -->
+        <a href="javascript:history.back()" class="back-btn">← Back</a>
+
+        <!-- Main Post -->
+        <article class="post-card post-card-detail" data-post-id="{{ post.id }}">
+            <div class="post-header">
+                <a href="{% url 'profile' post.author.username %}" class="post-author-link">
+                    {% if post.author.profile.avatar %}
+                        <img src="{{ post.author.profile.avatar.url }}" class="post-avatar" alt="avatar">
+                    {% else %}
+                        <div class="post-avatar-placeholder">{{ post.author.username|first|upper }}</div>
+                    {% endif %}
+                    <div>
+                        <span class="post-author-name">{{ post.author.get_full_name|default:post.author.username }}</span>
+                        <span class="post-username">@{{ post.author.username }}</span>
+                    </div>
+                </a>
+                <span class="post-time">{{ post.created_at|date:"M d, Y · H:i" }}</span>
+            </div>
+
+            <div class="post-body post-body-large">
+                <p>{{ post.content }}</p>
+                {% if post.image %}
+                    <img src="{{ post.image.url }}" class="post-image" alt="post image">
+                {% endif %}
+            </div>
+
+            <div class="post-actions">
+                <button class="like-btn {% if post|liked_by:user %}liked{% endif %}"
+                        data-post-id="{{ post.id }}"
+                        data-url="{% url 'like_post' post.id %}">
+                    <span class="like-icon">♥</span>
+                    <span class="like-count">{{ post.get_likes_count }}</span> Likes
+                </button>
+                <span class="comment-count">💬 {{ post.get_comments_count }} Comments</span>
+            </div>
+        </article>
+
+        <!-- Comments -->
+        <div class="comments-section">
+            <h3 class="comments-title">Comments</h3>
+
+            <!-- Add Comment Form -->
+            <form method="POST" class="comment-form-wrap">
+                {% csrf_token %}
+                {% if user.profile.avatar %}
+                    <img src="{{ user.profile.avatar.url }}" class="comment-avatar" alt="avatar">
+                {% else %}
+                    <div class="comment-avatar-placeholder">{{ user.username|first|upper }}</div>
+                {% endif %}
+                <div class="comment-input-wrap">
+                    {{ comment_form.content }}
+                    <button type="submit" class="btn btn-primary btn-sm">Reply</button>
+                </div>
+            </form>
+
+            <!-- Comments List -->
+            {% if comments %}
+                {% for comment in comments %}
+                <div class="comment-item">
+                    <a href="{% url 'profile' comment.author.username %}">
+                        {% if comment.author.profile.avatar %}
+                            <img src="{{ comment.author.profile.avatar.url }}" class="comment-avatar" alt="avatar">
+                        {% else %}
+                            <div class="comment-avatar-placeholder">{{ comment.author.username|first|upper }}</div>
+                        {% endif %}
+                    </a>
+                    <div class="comment-bubble">
+                        <div class="comment-header">
+                            <a href="{% url 'profile' comment.author.username %}" class="comment-author">
+                                {{ comment.author.get_full_name|default:comment.author.username }}
+                            </a>
+                            <span class="comment-time">{{ comment.created_at|timesince }} ago</span>
+                        </div>
+                        <p class="comment-content">{{ comment.content }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-comments">
+                    <p>No comments yet. Be the first to reply!</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

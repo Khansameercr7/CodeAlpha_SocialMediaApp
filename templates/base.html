@@ -1,0 +1,61 @@
+{% load static %}
+{% load core_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SocialSphere{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<nav class="navbar">
+    <div class="nav-inner">
+        <a href="{% url 'home' %}" class="nav-logo">SocialSphere</a>
+
+        <div class="nav-search">
+            <form action="{% url 'search' %}" method="GET">
+                <input type="text" name="q" placeholder="Search users or posts..." value="{{ request.GET.q }}">
+                <button type="submit">&#x2315;</button>
+            </form>
+        </div>
+
+        <div class="nav-links">
+            <a href="{% url 'home' %}" class="nav-icon" title="Home">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+            </a>
+            <a href="{% url 'profile' user.username %}" class="nav-icon" title="Profile">
+                {% if user.profile.avatar %}
+                    <img src="{{ user.profile.avatar.url }}" class="nav-avatar" alt="avatar">
+                {% else %}
+                    <div class="nav-avatar-placeholder">{{ user.username|first|upper }}</div>
+                {% endif %}
+            </a>
+            <a href="{% url 'logout' %}" class="nav-icon nav-logout" title="Logout">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </a>
+        </div>
+    </div>
+</nav>
+{% endif %}
+
+<main class="main-content">
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
